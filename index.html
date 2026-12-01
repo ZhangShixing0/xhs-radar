@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Explore three synthetic Xiaohongshu searches and trace each distinct post back to its keyword and rank.">
+  <meta name="description" content="Find Xiaohongshu posts that rank under several keywords. Explore a sample or open your own CSV privately in your browser.">
   <title>XHS Radar · Search overlap</title>
   <link rel="stylesheet" href="docs/demo/style.css">
   <script type="module" src="docs/demo/explorer.js"></script>
@@ -15,9 +15,9 @@
   </div></header>
   <main>
     <div class="intro">
-      <div><p class="kicker">Synthetic Xiaohongshu example</p>
-        <h1>How many posts did three searches turn up?</h1>
-        <p>One post can rank under several keywords. Select searches and open a post to see where each hit came from.</p>
+      <div><p class="kicker">Xiaohongshu keyword research</p>
+        <h1>Which posts show up across searches?</h1>
+        <p>Open a post to see which keywords found it and where it ranked each time.</p>
       </div>
       <div class="totals" aria-hidden="true">
         <div><strong id="hits-total">–</strong><span>search hits</span></div>
@@ -25,6 +25,21 @@
         <div><strong id="posts-total">–</strong><span>distinct posts</span></div>
       </div>
     </div>
+    <section class="source-panel" aria-label="Data source">
+      <div class="source-controls">
+        <label class="choose-file"><span>Open your CSV</span>
+          <input id="csv-file" type="file" accept=".csv,text/csv" aria-describedby="file-help">
+        </label>
+        <button type="button" id="restore-sample" hidden>Back to sample</button>
+        <span id="dataset" role="status">Synthetic sample · three searches</span>
+      </div>
+      <p id="file-help">Your file stays in this browser tab. Choose a UTF-8 CSV with one row per search hit (up to 5 MiB and 20,000 hits).</p>
+      <details class="csv-format"><summary>CSV columns and example</summary>
+        <p>Use <code>keyword,rank,note_id</code> or the radar export’s <code>query_text,result_rank,feed_id</code>. Chinese headers <code>关键词,排名,笔记ID</code> also work. Add <code>title</code> or <code>标题</code> if you have it.</p>
+        <p><a href="examples/weekly/observations.csv" download>Download a sample CSV ↓</a> with 33 hits from two rounds of Xiaohongshu searches.</p>
+      </details>
+      <p id="file-error" role="alert"></p>
+    </section>
     <section class="explorer" aria-label="Search overlap explorer">
       <fieldset id="filters" disabled><legend>Include searches</legend>
         <div id="query-list"></div>
@@ -33,14 +48,16 @@
         <div class="toolbar">
           <div class="switch" role="group" aria-label="Result view">
             <button type="button" id="distinct" aria-pressed="true" disabled>Distinct posts</button>
+            <button type="button" id="overlap" aria-pressed="false" disabled>Multi-keyword posts</button>
             <button type="button" id="raw" aria-pressed="false" disabled>Raw hits</button>
           </div>
           <p id="status" role="status">Loading sample…</p>
         </div>
         <div id="results"></div>
+        <button type="button" id="more" hidden>Show more</button>
       </div>
     </section>
-    <footer><span>Source files</span>
+    <footer><span>Synthetic sample files</span>
       <a href="examples/sample-output/samples.csv" download>Deduplicated CSV ↓</a>
       <a href="examples/sample-output/observations.jsonl" download>Raw hits JSONL ↓</a>
     </footer>

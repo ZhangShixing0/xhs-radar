@@ -11,6 +11,8 @@
 
 [打开英文交互示例，查看 12 次命中如何合并为 6 篇笔记](https://zhangshixing0.github.io/xhs-radar/) · 勾选关键词，切换逐次命中与去重视图，展开笔记查看每次命中的原始排名。
 
+**用自己的 CSV 查重。** 在[浏览器中打开雷达](https://zhangshixing0.github.io/xhs-radar/)，点 **Open your CSV** 选择逐词命中表。文件只在当前标签页处理。支持 UTF-8 CSV，必填列为 `关键词,排名,笔记ID`、`keyword,rank,note_id` 或设备原生 `query_text,result_rank,feed_id`，可选 `标题` 或 `title`。**Multi-keyword posts** 会列出至少命中两个不同关键词的笔记。展开可逐条核对原始名次，包括同一词的多次命中。[下载可直接试用的 33 行合成 CSV](examples/weekly/observations.csv)
+
 [下载去重 CSV](https://github.com/ZhangShixing0/xhs-radar/raw/refs/heads/main/examples/sample-output/samples.csv)　·　[下载逐词 JSONL](https://github.com/ZhangShixing0/xhs-radar/raw/refs/heads/main/examples/sample-output/observations.jsonl)　·　[快速开始](#快速开始)
 
 ## 快速开始

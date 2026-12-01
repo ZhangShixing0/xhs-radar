@@ -19,6 +19,7 @@
 !/.nojekyll
 !/index.html
 !/docs/demo/explorer.js
+!/docs/demo/observations.js
 !/docs/demo/style.css
 !/README.md
 !/SOURCES.md
@@ -60,3 +61,4 @@
 !/scripts/xhs-radar/session-lifecycle.ps1
 !/scripts/xhs-radar/xhs_radar.py
 !/tests/test_xhs_radar_upgrade.py
+!/tests/demo-observations.test.mjs
