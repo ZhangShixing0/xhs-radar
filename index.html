@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore three synthetic Xiaohongshu searches and trace each distinct post back to its keyword and rank.">
+  <title>XHS Radar · Search overlap</title>
+  <link rel="stylesheet" href="docs/demo/style.css">
+  <script type="module" src="docs/demo/explorer.js"></script>
+</head>
+<body>
+  <header class="mast"><div class="mast-inner">
+    <span class="wordmark"><span aria-hidden="true" class="mark"></span>XHS Radar</span>
+    <a href="https://github.com/ZhangShixing0/xhs-radar">GitHub <span aria-hidden="true">↗</span></a>
+  </div></header>
+  <main>
+    <div class="intro">
+      <div><p class="kicker">Synthetic Xiaohongshu example</p>
+        <h1>How many posts did three searches turn up?</h1>
+        <p>One post can rank under several keywords. Select searches and open a post to see where each hit came from.</p>
+      </div>
+      <div class="totals" aria-hidden="true">
+        <div><strong id="hits-total">–</strong><span>search hits</span></div>
+        <span class="arrow">→</span>
+        <div><strong id="posts-total">–</strong><span>distinct posts</span></div>
+      </div>
+    </div>
+    <section class="explorer" aria-label="Search overlap explorer">
+      <fieldset id="filters" disabled><legend>Include searches</legend>
+        <div id="query-list"></div>
+      </fieldset>
+      <div class="result-panel">
+        <div class="toolbar">
+          <div class="switch" role="group" aria-label="Result view">
+            <button type="button" id="distinct" aria-pressed="true" disabled>Distinct posts</button>
+            <button type="button" id="raw" aria-pressed="false" disabled>Raw hits</button>
+          </div>
+          <p id="status" role="status">Loading sample…</p>
+        </div>
+        <div id="results"></div>
+      </div>
+    </section>
+    <footer><span>Source files</span>
+      <a href="examples/sample-output/samples.csv" download>Deduplicated CSV ↓</a>
+      <a href="examples/sample-output/observations.jsonl" download>Raw hits JSONL ↓</a>
+    </footer>
+  </main>
+  <noscript>Enable JavaScript to switch views, or download the two source files above.</noscript>
+</body>
+</html>

@@ -9,6 +9,8 @@
 
 **合成示例**　考研内容组的三个词依次是「考研数学真题」「考研数学错题本」「考研数学冲刺」。
 
+[打开英文交互示例，查看 12 次命中如何合并为 6 篇笔记](https://zhangshixing0.github.io/xhs-radar/) · 勾选关键词，切换逐次命中与去重视图，展开笔记查看每次命中的原始排名。
+
 [下载去重 CSV](https://github.com/ZhangShixing0/xhs-radar/raw/refs/heads/main/examples/sample-output/samples.csv)　·　[下载逐词 JSONL](https://github.com/ZhangShixing0/xhs-radar/raw/refs/heads/main/examples/sample-output/observations.jsonl)　·　[快速开始](#快速开始)
 
 ## 快速开始

@@ -2,6 +2,7 @@
 *
 !/config/
 !/docs/
+!/docs/demo/
 !/docs/assets/
 !/docs/badges/
 !/examples/
@@ -15,6 +16,10 @@
 !/tests/
 !/.gitattributes
 !/.gitignore
+!/.nojekyll
+!/index.html
+!/docs/demo/explorer.js
+!/docs/demo/style.css
 !/README.md
 !/SOURCES.md
 !/config/keywords.example.json
