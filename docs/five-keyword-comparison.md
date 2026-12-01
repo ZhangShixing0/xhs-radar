@@ -1,6 +1,6 @@
 # 五个考研数学关键词：搜索费、导出与名次回查
 
-同一篇笔记出现在四个词下，导出以后还能找回四个名次吗？雷达的一次真实采样留下了 **100 次命中、77 篇不同笔记**。这次保留匿名编号和全部名次，方便读者把同一份数据放进不同工具检验。[下载 100 行排名 CSV](https://raw.githubusercontent.com/ZhangShixing0/xhs-radar/main/examples/benchmark-five-keywords/ranks.csv) · [在 GitHub 中浏览数据](../examples/benchmark-five-keywords/ranks.csv)
+同一篇笔记出现在四个词下，导出以后还能找回四个名次吗？雷达的一次真实采样留下了 **100 次命中、77 篇不同笔记**。这次保留匿名编号和全部名次，方便读者把同一份数据放进不同工具检验。[下载 100 行排名 CSV](https://zhangshixing0.github.io/xhs-radar/examples/benchmark-five-keywords/ranks.csv) · [在 GitHub 中浏览数据](../examples/benchmark-five-keywords/ranks.csv)
 
 ## 输入和口径
 
