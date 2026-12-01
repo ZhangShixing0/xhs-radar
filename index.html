@@ -17,7 +17,7 @@
     <div class="intro">
       <div><p class="kicker">Xiaohongshu keyword research</p>
         <h1>Which posts show up across searches?</h1>
-        <p>Open a post to see which keywords found it and where it ranked each time.</p>
+        <p>Open a post to see its rank for each keyword. Uncheck a keyword to see how many posts you would miss.</p>
       </div>
       <div class="totals" aria-hidden="true">
         <div><strong id="hits-total">–</strong><span>search hits</span></div>
@@ -31,7 +31,7 @@
           <input id="csv-file" type="file" accept=".csv,text/csv" aria-describedby="file-help">
         </label>
         <button type="button" id="restore-sample" hidden>Back to sample</button>
-        <span id="dataset" role="status">Synthetic sample · three searches</span>
+        <span id="dataset" role="status"></span>
       </div>
       <p id="file-help">Your file stays in this browser tab. Choose a UTF-8 CSV with one row per search hit (up to 5 MiB and 20,000 hits).</p>
       <details class="csv-format"><summary>CSV columns and example</summary>
@@ -57,11 +57,12 @@
         <button type="button" id="more" hidden>Show more</button>
       </div>
     </section>
-    <footer><span>Synthetic sample files</span>
-      <a href="examples/sample-output/samples.csv" download>Deduplicated CSV ↓</a>
-      <a href="examples/sample-output/observations.jsonl" download>Raw hits JSONL ↓</a>
+    <footer><a href="https://github.com/ZhangShixing0/xhs-radar/blob/main/docs/five-keyword-comparison.md">Five-keyword field notes</a>
+      <a href="examples/benchmark-five-keywords/ranks.csv" download>Field test ranks CSV ↓</a>
+      <a href="examples/sample-output/samples.csv" download>Synthetic demo CSV ↓</a>
+      <a href="examples/sample-output/observations.jsonl" download>Synthetic demo JSONL ↓</a>
     </footer>
   </main>
-  <noscript>Enable JavaScript to switch views, or download the two source files above.</noscript>
+  <noscript>Enable JavaScript to explore the results, or download the files above.</noscript>
 </body>
 </html>

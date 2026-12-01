@@ -23,6 +23,42 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8-sig')
 
 
+class DeviceInitializationTests(unittest.TestCase):
+    def test_setup_creates_ready_offline_files_and_preserves_existing_history(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "fresh device"
+            cmd = [sys.executable, "-B", str(ROOT / "scripts/xhs-radar/xhs_radar.py"),
+                   "init-device", "--root", str(root)]
+            first = json.loads(subprocess.check_output(cmd))
+            self.assertEqual((first["keyword_config"], first["history_database"]), ("created", "created"))
+            self.assertFalse(first["network_request_made"])
+            config = root / "config/xhs-radar-keywords.json"
+            history = root / "data/xhs-radar/xhs-radar.sqlite3"
+            self.assertEqual(radar.build_weekly_plan(radar.read_json(config), "2026-01-01")["operations"], [])
+            settings = radar.read_json(config)
+            settings["owner_setting"] = "keep"
+            write_json(config, settings)
+            with closing(sqlite3.connect(history)) as conn:
+                self.assertEqual(conn.execute("SELECT count(*) FROM notes").fetchone(), (0,))
+                conn.execute("INSERT INTO schema_meta VALUES ('owner_marker','keep')")
+                conn.commit()
+            before = (config.read_bytes(), history.read_bytes())
+            again = json.loads(subprocess.check_output(cmd))
+            self.assertEqual((again["keyword_config"], again["history_database"]), ("preserved", "preserved"))
+            self.assertEqual((config.read_bytes(), history.read_bytes()), before)
+
+    def test_damaged_existing_history_is_preserved_and_reported(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            db = root / "data/xhs-radar/xhs-radar.sqlite3"
+            db.parent.mkdir(parents=True)
+            db.write_bytes(b"existing-user-file")
+            with self.assertRaises(sqlite3.DatabaseError):
+                radar.initialize_device(root)
+            self.assertEqual(db.read_bytes(), b"existing-user-file")
+            self.assertFalse((root / "config/xhs-radar-keywords.json").exists())
+
+
 class ReportTests(unittest.TestCase):
     def test_topic_gate_uses_three_distinct_authors_and_high_save_notes(self):
         items = [dict(topic_slug='magnet', topic_name='Magnet', author_id=f'a-{i}', collected_count=1500) for i in range(3)]

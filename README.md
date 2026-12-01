@@ -2,7 +2,7 @@
 
 **小红书雷达提供免费多关键词搜索，记录每篇笔记命中了哪些词、在每个词下排第几。** 工具本身不按搜索次数收费。实时搜索需要已配置的 Windows 设备和平台允许的访问权限；网页可免费打开已有 CSV，在浏览器里对比结果。
 
-[五词实测：费用、导出与原始排名](docs/five-keyword-comparison.md) · [打开网页版，试用自己的 CSV](https://zhangshixing0.github.io/xhs-radar/)
+[直接试五词搜索结果](https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords) · [五词实测：费用、导出与原始排名](docs/five-keyword-comparison.md) · [打开网页版，试用自己的 CSV](https://zhangshixing0.github.io/xhs-radar/)
 
 <p><picture>
   <source media="(max-width: 660px)" srcset="docs/assets/pipeline-mobile.svg">
@@ -37,7 +37,14 @@ python -B examples/replay.py --out radar-demo
 
 ## 授权设备批量抓取
 
-这一段在**已有雷达部署的 Windows 设备**上运行，使用 Windows PowerShell 5.1 和有效的小红书登录。仓库提供采集代码；只读采集程序、关键词配置和中央 SQLite 历史库由设备提供。若已配置 `XHS_RADAR_ENGINE_ROOT`，沿用现值。它应指向外部设备部署目录。[设备配置与路径说明](docs/device-guide.md)
+新 Windows 用户可以先准备自己的关键词配置、SQLite 历史库和搜索计划。安装 Python 3.10+ 后，在仓库根目录打开 PowerShell，运行下面的命令。已有雷达设备请沿用原部署目录，直接从第 1 步开始。
+
+```powershell
+$env:XHS_RADAR_ENGINE_ROOT = Join-Path $env:LOCALAPPDATA 'XhsRadar\device'
+python -B scripts/xhs-radar/xhs_radar.py init-device --root "$env:XHS_RADAR_ENGINE_ROOT"
+```
+
+第 1、2 步可离线完成。第 3 步的实时搜索另需设备上已配置、获准使用的搜索程序和有效登录。公开仓库提供本地初始化和结果分析工具。[设备配置与路径说明](docs/device-guide.md)
 
 **1. 检查设备。** 在同一个 PowerShell 窗口依次运行本节命令，保留 `$device` 和 `$run` 供后面使用。
 

@@ -13,7 +13,7 @@ import argparse
 import hashlib
 import json
 import os
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 import math
 import re
 import sqlite3
@@ -83,6 +83,64 @@ def initialize(db_path: Path, schema_path: Path) -> None:
         conn.commit()
     finally:
         conn.close()
+
+
+def initialize_device(root: Path) -> dict[str, Any]:
+    """Prepare offline device state without replacing an existing file."""
+    project = Path(__file__).resolve().parents[2]
+    root = root.expanduser().resolve()
+    if root.is_relative_to(project):
+        raise ValueError("Choose a device directory outside the Git checkout.")
+    config = root / "config/xhs-radar-keywords.json"
+    history = root / "data/xhs-radar/xhs-radar.sqlite3"
+
+    def validate_existing(target: Path) -> None:
+        if target == config:
+            settings = read_json(target)
+            if not isinstance(settings, dict) or not isinstance(settings.get("queries"), list):
+                raise ValueError(f"Existing keyword configuration has no queries list: {target}")
+            return
+        conn = sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)
+        try:
+            version = conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()
+            if version != ("1",):
+                raise ValueError(f"Unsupported radar database version: {target}")
+        finally:
+            conn.close()
+
+    files = {}
+    for target in (config, history):
+        if target.resolve().is_relative_to(project):
+            raise ValueError(f"Device files must be outside the Git checkout: {target}")
+        if target.exists():
+            validate_existing(target)
+            files[target] = "preserved"
+    for target in (config, history):
+        if target in files:
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=target.parent) as scratch:
+            pending = Path(scratch) / target.name
+            if target == history:
+                initialize(pending, project / "schemas/xhs-radar-v1.sql")
+            else:
+                settings = read_json(project / "config/keywords.example.json")
+                settings.update(queries=[], weekly_query_budget=0)
+                pending.write_text(json.dumps(settings, ensure_ascii=False, indent=2) + "\n",
+                                   encoding="utf-8")
+            try:
+                # Both operations publish a complete file and reject an existing destination.
+                if os.name == "nt":
+                    pending.rename(target)
+                else:
+                    os.link(pending, target)
+            except FileExistsError:
+                validate_existing(target)
+                files[target] = "preserved"
+            else:
+                files[target] = "created"
+    return {"engine_root": str(root), "keyword_config": files[config],
+            "history_database": files[history], "network_request_made": False}
 
 
 def upsert_queries_and_topics(
@@ -1217,6 +1275,8 @@ def write_collector_report(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    setup = commands.add_parser("init-device", help="prepare an empty offline configuration and history database")
+    setup.add_argument("--root", type=Path, required=True, help="external directory used for XHS_RADAR_ENGINE_ROOT")
     plan = commands.add_parser("plan")
     plan.add_argument("--config", type=Path, required=True)
     plan.add_argument("--run-date", default=datetime.now().date().isoformat())
@@ -1233,6 +1293,13 @@ def main() -> int:
             invocation.add_argument("--schema", type=Path,
                                     default=Path(__file__).resolve().parents[2] / "schemas/xhs-radar-v1.sql")
     args = parser.parse_args()
+    if args.command == "init-device":
+        try:
+            result = initialize_device(args.root)
+        except (ValueError, OSError, sqlite3.Error) as exc:
+            parser.exit(1, f"Could not prepare offline device: {exc}\n")
+        print(json.dumps(result, ensure_ascii=False))
+        return 0
     if args.command == "plan":
         result = write_plan(args.config, args.plan, args.run_date)
         print(json.dumps({"plan_path": str(args.plan), "operations": len(result["operations"]), "network_request_made": False}))

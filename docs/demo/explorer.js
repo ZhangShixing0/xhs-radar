@@ -19,9 +19,13 @@ const viewIds = ["distinct", "overlap", "raw"];
 const selectedQueries = new Set();
 const expanded = new Set();
 const pageSize = 50;
+const sampleSource = new URLSearchParams(location.search).get("sample") === "five-keywords" ? "study" : "synthetic";
+const sampleLabel = sampleSource === "study"
+  ? "Five-keyword field test · November 10, 2026 · anonymized posts"
+  : "Synthetic sample · three searches";
 let observations = [];
 let sample;
-let isSample = false;
+let source = "file";
 let view = "distinct";
 let visibleRows = pageSize;
 let fileRequest = 0;
@@ -39,19 +43,19 @@ function resultWords(n, singular, plural) {
 
 function postTitle(id, text) {
   const title = node("span", undefined, "row-heading");
-  if (isSample && Object.hasOwn(postNames, id)) {
+  if (source === "synthetic" && Object.hasOwn(postNames, id)) {
     title.append(node("span", postNames[id]));
     const original = node("span", text, "original");
     original.lang = "zh-CN";
     title.append(original);
   } else {
-    title.textContent = text || "Untitled post";
+    title.textContent = text || (source === "study" ? "Anonymized post" : "Untitled post");
   }
   return title;
 }
 
 function queryName(text) {
-  return isSample && Object.hasOwn(queryNames, text) ? queryNames[text] : text;
+  return source === "synthetic" && Object.hasOwn(queryNames, text) ? queryNames[text] : text;
 }
 
 function distinctRow(post) {
@@ -120,7 +124,7 @@ function addFilter(query) {
   checkbox.checked = true;
   const names = node("span");
   names.append(node("strong", queryName(query)));
-  if (isSample && Object.hasOwn(queryNames, query)) {
+  if (source === "synthetic" && Object.hasOwn(queryNames, query)) {
     const original = node("small", query);
     original.lang = "zh-CN";
     names.append(original);
@@ -137,11 +141,12 @@ function addFilter(query) {
 }
 
 function useData(data, filename) {
-  isSample = filename === undefined;
+  const isSample = filename === undefined;
+  source = isSample ? sampleSource : "file";
   observations = data;
-  view = isSample ? "distinct" : "overlap";
+  view = source === "synthetic" ? "distinct" : "overlap";
   expanded.clear();
-  if (isSample) expanded.add("N01");
+  if (source === "synthetic") expanded.add("N01");
   else {
     const firstMatch = groupPosts(data).filter((post) => post.queries.size > 1)
       .sort((a, b) => b.queries.size - a.queries.size || a.id.localeCompare(b.id))[0];
@@ -152,7 +157,7 @@ function useData(data, filename) {
   const filters = document.createDocumentFragment();
   for (const query of new Set(data.map((row) => row.query_text))) filters.append(addFilter(query));
   byId("query-list").replaceChildren(filters);
-  byId("dataset").textContent = isSample ? "Synthetic sample · three searches" : filename;
+  byId("dataset").textContent = isSample ? sampleLabel : filename;
   byId("file-error").textContent = "";
   byId("restore-sample").hidden = isSample || !sample;
   byId("filters").disabled = false;
@@ -191,10 +196,16 @@ for (const id of viewIds) {
 byId("more").addEventListener("click", () => { visibleRows += pageSize; render(); });
 
 async function loadSample() {
-  const response = await fetch("examples/sample-output/observations.jsonl");
+  const path = sampleSource === "study" ? "examples/benchmark-five-keywords/ranks.csv" : "examples/sample-output/observations.jsonl";
+  const response = await fetch(path);
   if (!response.ok) throw new Error("Sample unavailable");
-  sample = (await response.text()).trim().split(/\r?\n/).map((line) => JSON.parse(line));
-  if (!sample.length || sample.some((row) => row.data_kind !== "synthetic")) throw new Error("Expected a synthetic sample");
+  const text = await response.text();
+  if (sampleSource === "study") {
+    sample = parseObservations(text);
+  } else {
+    sample = text.trim().split(/\r?\n/).map((line) => JSON.parse(line));
+    if (!sample.length || sample.some((row) => row.data_kind !== "synthetic")) throw new Error("Expected a synthetic sample");
+  }
   if (!observations.length) {
     const error = byId("file-error").textContent;
     useData(sample);
