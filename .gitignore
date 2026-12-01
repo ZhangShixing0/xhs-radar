@@ -6,6 +6,7 @@
 !/docs/assets/
 !/docs/badges/
 !/examples/
+!/examples/benchmark-five-keywords/
 !/examples/sample-output/
 !/examples/weekly/
 !/radar/
@@ -25,11 +26,14 @@
 !/SOURCES.md
 !/config/keywords.example.json
 !/docs/device-guide.md
+!/docs/five-keyword-comparison.md
 !/docs/assets/radar-overview.svg
 !/docs/assets/pipeline.svg
 !/docs/assets/pipeline-mobile.svg
 !/examples/replay.py
 !/examples/export_batch.py
+!/examples/benchmark-five-keywords/ranks.csv
+!/examples/benchmark-five-keywords/export-checks.json
 !/examples/sample-output/samples.csv
 !/examples/sample-output/observations.jsonl
 !/examples/sample-output/sources.html

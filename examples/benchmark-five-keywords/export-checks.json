@@ -1,0 +1,88 @@
+[
+  {
+    "query": "考研 数学 真题 复盘",
+    "workbench_source_links": 20,
+    "workbench_matching_positions": 20,
+    "workbench_first_source": "P001",
+    "original_first": "P001",
+    "monitor_normal_rows": 0,
+    "monitor_format_control_rows": 77,
+    "monitor_terms": [
+      "考研",
+      "数学",
+      "真题",
+      "复盘"
+    ],
+    "monitor_visible_rank_column": false,
+    "monitor_contains_json_rank_field": false
+  },
+  {
+    "query": "考研 数学 套卷 复盘",
+    "workbench_source_links": 20,
+    "workbench_matching_positions": 1,
+    "workbench_first_source": "P002",
+    "original_first": "P021",
+    "monitor_normal_rows": 0,
+    "monitor_format_control_rows": 77,
+    "monitor_terms": [
+      "考研",
+      "数学",
+      "套卷",
+      "复盘"
+    ],
+    "monitor_visible_rank_column": false,
+    "monitor_contains_json_rank_field": false
+  },
+  {
+    "query": "考研 数学 看答案会 自己做不会",
+    "workbench_source_links": 20,
+    "workbench_matching_positions": 13,
+    "workbench_first_source": "P008",
+    "original_first": "P033",
+    "monitor_normal_rows": 0,
+    "monitor_format_control_rows": 77,
+    "monitor_terms": [
+      "考研",
+      "数学",
+      "看答案会",
+      "自己做不会"
+    ],
+    "monitor_visible_rank_column": false,
+    "monitor_contains_json_rank_field": false
+  },
+  {
+    "query": "考研 数学 错题 复盘 耗时",
+    "workbench_source_links": 20,
+    "workbench_matching_positions": 3,
+    "workbench_first_source": "P007",
+    "original_first": "P051",
+    "monitor_normal_rows": 0,
+    "monitor_format_control_rows": 77,
+    "monitor_terms": [
+      "考研",
+      "数学",
+      "错题",
+      "复盘",
+      "耗时"
+    ],
+    "monitor_visible_rank_column": false,
+    "monitor_contains_json_rank_field": false
+  },
+  {
+    "query": "考研 数学 真题 二刷",
+    "workbench_source_links": 20,
+    "workbench_matching_positions": 0,
+    "workbench_first_source": "P008",
+    "original_first": "P065",
+    "monitor_normal_rows": 0,
+    "monitor_format_control_rows": 77,
+    "monitor_terms": [
+      "考研",
+      "数学",
+      "真题",
+      "二刷"
+    ],
+    "monitor_visible_rank_column": false,
+    "monitor_contains_json_rank_field": false
+  }
+]

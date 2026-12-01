@@ -1,6 +1,8 @@
 # 小红书雷达
 
-**小红书搜索爬虫。** 按关键词批量抓取笔记，保留每篇的作者、赞藏和原帖出处。
+**小红书雷达提供免费多关键词搜索，记录每篇笔记命中了哪些词、在每个词下排第几。** 工具本身不按搜索次数收费。实时搜索需要已配置的 Windows 设备和平台允许的访问权限；网页可免费打开已有 CSV，在浏览器里对比结果。
+
+[五词实测：费用、导出与原始排名](docs/five-keyword-comparison.md) · [打开网页版，试用自己的 CSV](https://zhangshixing0.github.io/xhs-radar/)
 
 <p><picture>
   <source media="(max-width: 660px)" srcset="docs/assets/pipeline-mobile.svg">
