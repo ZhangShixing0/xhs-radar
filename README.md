@@ -1,4 +1,4 @@
-<h1 align="center">小红书雷达 · XHS Radar</h1>
+<h1 align="center">小红书雷达<br><sub>XHS Radar</sub></h1>
 
 <p align="center">
   <a href="https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords"><img src="docs/assets/xhs-radar-cover.png" alt="五个关键词，一份笔记清单。免费自动搜索小红书，100 次命中去重成 77 篇笔记。点击封面试用五词实测。"></a>

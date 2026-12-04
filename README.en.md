@@ -1,4 +1,4 @@
-<h1 align="center">XHS Radar · 小红书雷达</h1>
+<h1 align="center">XHS Radar<br><sub>小红书雷达</sub></h1>
 
 <p align="center">
   <a href="https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords"><img src="docs/assets/xhs-radar-cover.png" width="932" alt="Try the five-keyword field test. XHS Radar combined 100 search hits into 77 distinct Xiaohongshu posts."></a>
