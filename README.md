@@ -1,10 +1,12 @@
 <h1 align="center">小红书雷达<br><sub>XHS Radar</sub></h1>
 
+<p align="center"><strong><a href="README.md">简体中文</a></strong> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   <a href="https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords"><img src="docs/assets/xhs-radar-cover.png" alt="五个关键词，一份笔记清单。免费自动搜索小红书，100 次命中去重成 77 篇笔记。点击封面试用五词实测。"></a>
 </p>
 
-<p align="center"><strong><a href="README.md">简体中文</a></strong> · <a href="README.en.md">English</a></p>
+<p align="center"><a href="https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords">打开五词实测：去掉一个词，会漏掉多少篇笔记？</a></p>
 
 <p align="center">
   <a href="#快速开始"><img src="docs/badges/python.svg" alt="Python 3.10+"></a>
@@ -15,7 +17,7 @@
 
 实时搜索需要已配置搜索程序、具备平台访问权限的 Windows 设备。网页版可以直接查看五词实测，也可以打开自己的逐词 CSV。
 
-[直接试五词搜索结果](https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords) · [五词实测：费用、导出与原始排名](docs/five-keyword-comparison.md) · [打开网页版，试用自己的 CSV](https://zhangshixing0.github.io/xhs-radar/)
+[五词实测：费用、导出与原始排名](docs/five-keyword-comparison.md) · [打开网页版，试用自己的 CSV](https://zhangshixing0.github.io/xhs-radar/)
 
 <p><picture>
   <source media="(max-width: 660px)" srcset="docs/assets/pipeline-mobile.svg">

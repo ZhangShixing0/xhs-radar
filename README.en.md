@@ -1,10 +1,12 @@
 <h1 align="center">XHS Radar<br><sub>小红书雷达</sub></h1>
 
+<p align="center"><a href="README.md">简体中文</a> · <strong><a href="README.en.md">English</a></strong></p>
+
 <p align="center">
   <a href="https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords"><img src="docs/assets/xhs-radar-cover.png" width="932" alt="Try the five-keyword field test. XHS Radar combined 100 search hits into 77 distinct Xiaohongshu posts."></a>
 </p>
 
-<p align="center"><a href="README.md">简体中文</a> · <strong><a href="README.en.md">English</a></strong></p>
+<p align="center"><a href="https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords">Try the five-keyword demo. How many posts would you miss with one fewer keyword?</a></p>
 
 <p align="center">
   <a href="#quick-start"><img src="docs/badges/python.svg" alt="Python 3.10+"></a>
@@ -15,7 +17,7 @@
 
 Live search requires a Windows device with a configured search provider and the necessary platform permissions. In the browser, you can explore the five-keyword field test or open your own CSV of search hits.
 
-[Try the five-keyword field test](https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords) · [Compare costs, exports and original ranks (Chinese)](docs/five-keyword-comparison.md) · [Open your CSV in the browser](https://zhangshixing0.github.io/xhs-radar/)
+[Compare costs, exports and original ranks (Chinese)](docs/five-keyword-comparison.md) · [Open your CSV in the browser](https://zhangshixing0.github.io/xhs-radar/)
 
 <p><picture>
   <source media="(max-width: 660px)" srcset="docs/assets/pipeline-mobile.svg">
