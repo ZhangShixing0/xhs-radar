@@ -1,6 +1,15 @@
-# 小红书雷达
+<h1 align="center">小红书雷达 · XHS Radar</h1>
 
-[![五个关键词，一份笔记清单。免费自动搜索小红书，100 次命中去重成 77 篇笔记。点击封面试用五词实测。](docs/assets/xhs-radar-cover.png)](https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords)
+<p align="center">
+  <a href="https://zhangshixing0.github.io/xhs-radar/?sample=five-keywords"><img src="docs/assets/xhs-radar-cover.png" alt="五个关键词，一份笔记清单。免费自动搜索小红书，100 次命中去重成 77 篇笔记。点击封面试用五词实测。"></a>
+</p>
+
+<p align="center"><strong><a href="README.md">简体中文</a></strong> · <a href="README.en.md">English</a></p>
+
+<p align="center">
+  <a href="#快速开始"><img src="docs/badges/python.svg" alt="Python 3.10+"></a>
+  <a href="#授权设备批量抓取"><img src="docs/badges/powershell.svg" alt="Windows PowerShell 5.1"></a>
+</p>
 
 **小红书雷达可以免费自动搜索小红书笔记。** 给它一组关键词，它会按设定的间隔逐词搜索，按笔记 ID 自动去重，并在逐词记录中保留每篇笔记的原始排名。同一篇笔记被四个词搜到，清单里只列一次，展开就能看到它在这四个词下分别排第几。
 
