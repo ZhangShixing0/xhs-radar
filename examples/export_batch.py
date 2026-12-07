@@ -12,6 +12,7 @@ from tempfile import NamedTemporaryFile
 
 
 COLUMNS = ["笔记ID", "标题", "作者", "点赞", "收藏", "命中关键词", "采样时间", "原帖链接"]
+RANK_COLUMN = "逐词原始排名"
 HEX_ID = re.compile(r"[0-9a-fA-F]{24}")
 STAMP = re.compile(r"(\d{4}-\d\d-\d\d[T ]\d\d:\d\d:\d\d)(?:[.,](\d+))?(Z|[+-]\d\d:\d\d)")
 
@@ -51,7 +52,17 @@ def safe_cell(value):
     return value
 
 
-def read_notes(source):
+def observed_rank(value):
+    if value is None or value == "":
+        return None
+    if isinstance(value, str) and re.fullmatch(r"[0-9]+", value):
+        value = int(value)
+    if type(value) is not int or value < 1:
+        raise ValueError("invalid result rank")
+    return value
+
+
+def read_notes(source, *, include_ranks=False):
     notes = {}
     batch = None
     with source.open(encoding="utf-8-sig") as stream:
@@ -71,7 +82,10 @@ def read_notes(source):
                     note = note.lower()
                 instant = order_key(stamp)
                 entry = notes.setdefault(note, {"keywords": {}, "latest": None})
-                entry["keywords"][keyword] = None
+                if include_ranks:
+                    entry["keywords"].setdefault(keyword, []).append(observed_rank(row.get("result_rank")))
+                else:
+                    entry["keywords"][keyword] = None
                 if entry["latest"] is None or instant > entry["latest"]:
                     title, author = (row.get(k) or "" for k in ("title", "author"))
                     if not isinstance(title, str) or not isinstance(author, str):
@@ -87,22 +101,24 @@ def read_notes(source):
     return notes
 
 
-def export(source, target):
-    notes = read_notes(source)
+def export(source, target, *, include_ranks=False):
+    notes = read_notes(source, include_ranks=include_ranks)
     pending = None
     try:
         with NamedTemporaryFile(mode="w", encoding="utf-8-sig", newline="",
                                 dir=target.parent, delete=False) as out:
             pending = Path(out.name)
             writer = csv.writer(out)
-            writer.writerow(COLUMNS)
+            writer.writerow(COLUMNS + [RANK_COLUMN] if include_ranks else COLUMNS)
             for note, data in notes.items():
                 title, author, likes, saves, stamp, link = data["snapshot"]
                 # Excel automatically rounds long numeric-only IDs when reading CSV.
                 numeric_id = note.isascii() and note.isdigit() and (len(note) > 15 or note.startswith("0"))
                 visible_id = "'" + note if numeric_id else note
-                writer.writerow(map(safe_cell, (visible_id, title, author, likes, saves,
-                                               " / ".join(data["keywords"]), stamp, link)))
+                cells = [visible_id, title, author, likes, saves, " / ".join(data["keywords"]), stamp, link]
+                if include_ranks:
+                    cells.append(json.dumps(data["keywords"], ensure_ascii=False))
+                writer.writerow(map(safe_cell, cells))
         os.link(pending, target)  # Publish the complete file only if the name is still free.
     finally:
         if pending is not None:
@@ -114,9 +130,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("observations", type=Path)
     parser.add_argument("output", type=Path, help="new CSV file in an existing directory")
+    parser.add_argument("--include-ranks", action="store_true",
+                        help="add a JSON column mapping each keyword to all its observed ranks")
     args = parser.parse_args()
     try:
-        total = export(args.observations, args.output)
+        total = export(args.observations, args.output, include_ranks=args.include_ranks)
     except FileExistsError:
         parser.exit(1, "Output already exists. Choose a new filename.\n")
     except (ValueError, OSError) as err:

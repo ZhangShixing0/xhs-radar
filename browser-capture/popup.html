@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>小红书雷达</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="csv.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <main>
+    <h1>小红书雷达</h1>
+    <p id="summary">正在读取本机记录…</p>
+    <section>
+      <label for="keywords">添加要搜的词</label>
+      <textarea id="keywords" rows="2" spellcheck="false" placeholder="每行一个关键词"></textarea>
+      <button id="add-keywords" type="button">加入本批次</button>
+    </section>
+    <section>
+      <label for="keyword">当前关键词</label>
+      <select id="keyword" disabled aria-describedby="instructions"></select>
+      <p id="instructions">打开官方搜索页。如需登录，请本人在官方页面完成。回到结果顶部，打开雷达，记录本次首屏可见序位。</p>
+      <div class="actions">
+        <button id="open-search" type="button" disabled>打开官方搜索页</button>
+        <button id="capture" type="button" class="primary" disabled>读取首屏可见笔记</button>
+      </div>
+    </section>
+    <section id="preview" hidden>
+      <h2 id="preview-title">核对首屏可见序位</h2>
+      <ol id="preview-list"></ol>
+      <p id="review-guidance">请核对从首条开始的首屏可见序位。有遗漏或顺序不清时放弃这次记录。</p>
+      <label class="check"><input id="confirm-order" type="checkbox">我已逐条核对，顺序与官方页面一致</label>
+      <div class="actions">
+        <button id="save" type="button" class="primary" disabled>确认保存</button>
+        <button id="discard" type="button">放弃这次记录</button>
+      </div>
+    </section>
+    <section>
+      <h2>导出本批次</h2>
+      <div class="actions">
+        <button id="export-hits" type="button" disabled>逐词明细 CSV</button>
+        <button id="export-notes" type="button" disabled>去重清单 CSV</button>
+      </div>
+      <button id="reset" type="button" class="quiet" disabled>清空本批次</button>
+    </section>
+    <p id="status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

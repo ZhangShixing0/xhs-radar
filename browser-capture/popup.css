@@ -1,0 +1,28 @@
+:root {
+  font: 14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #1d2935;
+  background: #fff;
+}
+* { box-sizing: border-box; }
+body { width: 376px; margin: 0; }
+main { padding: 16px 18px; }
+h1 { font-size: 21px; line-height: 1.25; margin: 0; }
+h2, label { font-size: 14px; font-weight: 650; }
+h2 { margin: 0 0 7px; }
+p { margin: 6px 0; }
+#summary, #instructions, #review-guidance { color: #415262; font-size: 13px; }
+section { border-top: 1px solid #dbe1e6; margin-top: 12px; padding-top: 11px; }
+textarea, select { width: 100%; font: inherit; color: inherit; background: white; border: 1px solid #82909a; border-radius: 4px; padding: 5px 8px; margin: 4px 0 6px; }
+textarea { resize: vertical; }
+button { font: inherit; color: #23394a; background: #fff; border: 1px solid #81909c; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+.primary { background: #155e69; border-color: #155e69; color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button:focus-visible, select:focus-visible, textarea:focus-visible, input:focus-visible { outline: 2px solid #176681; outline-offset: 2px; }
+ol { margin: 5px 0; padding-left: 30px; max-height: 150px; overflow-y: auto; }
+li { overflow-wrap: anywhere; }
+.check { display: flex; align-items: center; gap: 5px; font-weight: 500; margin: 7px 0; }
+.quiet { border: 0; padding: 3px 0; margin-top: 7px; color: #6c3b37; text-decoration: underline; }
+#status { font-size: 13px; overflow-wrap: anywhere; }
+#status:empty { margin: 0; }
+[hidden] { display: none !important; }

@@ -1,5 +1,7 @@
 # 设备使用手册
 
+第一次使用、手边没有 CSV 时，可安装[官方搜索页交互式采入扩展](../browser-capture/README.md)。它在 Edge 或 Chrome 中逐词记录你核对过的首屏笔记。以下设备配置用于已有授权搜索程序的 Windows 批处理。
+
 在仓库根目录运行以下 PowerShell 命令。首次使用可按 [README 的设备准备步骤](../README.md#授权设备批量抓取)在本机创建空配置和历史库。生成计划、查看状态和检查已有队列均可离线完成。实时搜索与详情读取需要具备相应访问权限的已配置设备。
 
 ## 定位已有部署
@@ -33,6 +35,16 @@ $run = "muse-demo-" + (Get-Date -Format "yyyyMMddHHmmss")
 python -B radar/radar.py plan --run $run --keyword "示例主题"
 python -B radar/radar.py inspect --run $run
 ```
+
+## 导出去重清单和逐词排名
+
+如需导出每篇笔记一行的清单，在仓库根目录运行以下命令。将 `$sourceRun` 设为搜索回执中的 `run_directory`，输出文件名须未被使用。
+
+```powershell
+python -B examples/export_batch.py (Join-Path $sourceRun "observations.jsonl") "notes-with-ranks.csv" --include-ranks
+```
+
+`逐词原始排名` 列是一段 JSON，例如 `{"手冲咖啡":[5,3],"手冲入门":[2]}`。每个数组按原始命中记录的顺序保存同一关键词下的所有名次。某次命中缺少排名时记作 `null`。
 
 ## 复查已有队列
 
