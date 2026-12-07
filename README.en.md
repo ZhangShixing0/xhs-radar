@@ -13,9 +13,9 @@
   <a href="#batch-search-on-a-windows-device"><img src="docs/badges/powershell.svg" alt="Windows PowerShell 5.1"></a>
 </p>
 
-**XHS Radar is a free tool that automatically searches Xiaohongshu for posts.** Give it a list of keywords and it searches them one at a time, pausing between queries. It merges duplicate posts by ID and records each post’s original rank for every keyword that found it. A post that appears in four searches gets one entry in the list. Expand it to see all four ranks.
+**Use your own keywords to search Xiaohongshu (RedNote) posts for free and export the results to CSV.** Open each search on the official site in Edge or Chrome. Starting at the top of the first screen, confirm the consecutive, fully visible rows in order, reading each row from left to right. Export one row per hit or group the hits by post ID to keep one row per post with its observed position for each keyword. [Install the browser extension and search your own keywords](browser-capture/README.md#english)
 
-Live search requires a Windows device with a configured search provider and the necessary platform permissions. In the browser, you can explore the five-keyword field test or open your own CSV of search hits.
+A Windows device with a configured read-only search provider and the necessary platform permissions can also search automatically, pausing between keywords. Use the web viewer to explore the five-keyword field test or open your own CSV of search hits.
 
 [Compare costs, exports and original ranks (Chinese)](docs/five-keyword-comparison.md) · [Open your CSV in the browser](https://zhangshixing0.github.io/xhs-radar/)
 
@@ -143,7 +143,9 @@ The repository includes source code, the SQL schema, examples and documentation.
 
 ## Tests and verification
 
-The offline example runs `import-run` and `report-run`. It groups 12 synthetic hits into six posts, and importing the same batch again gives the same result. For live-device setup, the README checks covered local initialization, planning and status. Those checks did not run a new live search or retrieve post details.
+A live browser test used three pour-over coffee keywords (手冲咖啡, 手冲咖啡入门 and 手冲咖啡器具). Four posts were confirmed on the first screen for each keyword. The 12 hits yielded 10 distinct posts. Two appeared under multiple keywords, and their positions were checked against the per-hit CSV.
+
+The offline example runs `import-run` and `report-run`. It groups 12 synthetic hits into six posts, and importing the same batch again gives the same result. Verification of the automated Windows batch mode covered local initialization, planning and device status.
 
 ```powershell
 python -B -m unittest discover -s tests -v

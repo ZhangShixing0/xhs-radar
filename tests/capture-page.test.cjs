@@ -67,6 +67,40 @@ test("user-click search capture in a browser", { skip: !chromium && "Playwright 
     await load(card(idA, 0, 50) + card(idB, 100, 55));
     assert.equal((await check()).ok, false);
   });
+  await t.test("omits the compact floating tool group at the bottom-right of the official grid", async () => {
+    // The official page showed a separate icon-only 60x60 group over the lower-right column.
+    const rednote = "https://www.rednote.com/search_result?keyword=coffee";
+    const toolbar = (attributes, inner) => '<div ' + attributes + '>' + inner + '</div>';
+    const fixed = 'class="floating-btn-sets" role="group" style="position:fixed;right:36px;bottom:36px;width:60px;height:60px;z-index:2"';
+    const icon = '<div class="back-top"><svg class="reds-icon" role="img" width="30" height="30"><path d="M0,0L10,10"/></svg></div>';
+    const notes = card(idA, 0, 52) + card(idB, 470, 325);
+    await load(notes + toolbar(fixed, icon), rednote);
+    const result = await check();
+    assert.deepEqual(result.items.map(item => [item.id, item.rank]), [[idA, 1], [idB, 2]]);
+    // Real RedNote layout at scroll position zero: 40x40 CSS pixels, 24px from both edges.
+    const shell = 'class="floating-btn-sets" style="position:fixed;right:24px;bottom:24px;width:40px;height:40px"';
+    await load(notes + toolbar(shell, '<div class="back-top" style="opacity:0">' + icon + '</div>'), rednote);
+    assert.deepEqual((await check()).items.map(item => item.id), [idA, idB]);
+    for (const uncertain of [
+      toolbar(fixed.replace("position:fixed", "position:relative"), icon),
+      toolbar(fixed.replace("right:36px", "right:210px"), icon),
+      toolbar(fixed.replace("width:60px", "width:150px"), icon),
+      toolbar(fixed.replace("floating-btn-sets", "other-floating-controls"), icon),
+      toolbar(fixed, icon.replace("back-top", "unidentified")),
+      toolbar(shell, '<div style="width:20px;height:20px"></div>'),
+      toolbar(shell.replace('class=', 'tabindex="0" class='), ""),
+      toolbar(shell.replace('class=', 'role="button" class='), ""),
+      toolbar(shell.replace("position:fixed", "position:fixed;background-image:linear-gradient(red,red)"), ""),
+      toolbar(fixed, icon + '<button aria-label="another action" style="height:20px;width:20px"></button>'),
+      toolbar(fixed, "另一张内容卡"),
+      toolbar(fixed, '<a href="/explore/' + idC + '" style="display:block;height:40px"></a>'),
+      toolbar(fixed, icon + '<img width="32" height="32" alt="">'),
+      toolbar(fixed, icon + '<div class="sponsored" style="width:30px;height:30px"></div>'),
+    ]) {
+      await load(notes + uncertain, rednote);
+      assert.match((await check()).problem, /其他类型/);
+    }
+  });
   await t.test("rejects unrelated routes and different origins even with matching markup", async () => {
     for (const url of [
       "https://www.xiaohongshu.com/explore?keyword=cafe",
@@ -96,8 +130,25 @@ test("user-click search capture in a browser", { skip: !chromium && "Playwright 
       assert.match((await check()).problem, /验证或访问异常/);
     }
   });
-  await t.test("excludes hidden or offscreen titles and refuses a fully obscured cover", async () => {
+  await t.test("keeps complete visual rows and never promotes a later link ahead of a cropped slot", async () => {
+    const keys = "abcdef01".split("").map(ch => ch.repeat(24));
+    const first = keys.slice(0, 4).map((id, i) => card(id, i * 150, 100)).join("");
+    const cropped = keys.slice(4).map((id, i) => i === 2 ?
+      '<section class="note-item" style="left:300px;top:459.6px"></section>' :
+      card(id, i * 150, 459.6)).join("");
+    await load(first + cropped);
+    const result = await check();
+    assert.deepEqual(result.items.map(item => [item.id, item.rank]), keys.slice(0, 4).map((id, i) => [id, i + 1]));
+    assert.equal(result.omittedBottom, true);
+    await load(first + cropped.replaceAll("459.6px", "270px"));
+    assert.match((await check()).problem, /唯一可见/);
     await load(card(idA, 0, 450));
+    assert.match((await check()).problem, /首行.*完整/);
+    await load(card(idA, 580, 40));
+    assert.match((await check()).problem, /行或列被截断/);
+  });
+  await t.test("excludes hidden or offscreen titles and refuses a fully obscured cover", async () => {
+    await load(card(idA, 0, 50), official, '<style>.note-item h3{position:absolute;top:500px}</style>');
     assert.deepEqual((await check()).items, [{ id: idA, title: "", rank: 1 }]);
     await load(card(idA, 0, 50), official,
       '<aside style="position:fixed;inset:0;z-index:20;background:white">不可见</aside>');

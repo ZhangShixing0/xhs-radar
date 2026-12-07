@@ -63,18 +63,83 @@
       return fail("结果列表已滚动，请将列表和页面都移回顶部再读取。");
     }
   }
+
+  function isFloatingToolbar(element) {
+    // The official result grid also contains an icon control in its lower-right corner.
+    // Check its layout and contents so an unknown card cannot silently drop out of the ranks.
+    if (!element.matches("div.floating-btn-sets")) return false;
+    const style = getComputedStyle(element);
+    if (style.position !== "fixed") return false;
+    const rect = element.getBoundingClientRect();
+    const rightGap = viewport.width - rect.right;
+    const bottomGap = viewport.height - rect.bottom;
+    if (rect.width > 96 || rect.height > 96 || rightGap < -1 || bottomGap < -1 ||
+        rightGap > 2 * rect.width || bottomGap > 2 * rect.height) return false;
+    if (element.innerText.trim()) return false;
+    const content = 'section, article, a[href], img, image, picture, video, canvas, iframe, object, embed, foreignObject, [role="article"], [role="listitem"], [class*="sponsor" i], [class*="badge" i], [data-note-id]';
+    if (element.matches(content)) return false;
+    const visibleNodes = Array.from(element.querySelectorAll("*")).filter(visiblePart);
+    if (!visibleNodes.length) {
+      // At the top of the real results the back-to-top control may leave an empty, fixed box.
+      // A link, role, background image or generated content could instead occupy this space.
+      if (!["", "group", "presentation", "none"].includes(element.getAttribute("role") || "")) return false;
+      if (element.tabIndex >= 0 || style.backgroundImage !== "none") return false;
+      return ["::before", "::after"].every(pseudo => {
+        const part = getComputedStyle(element, pseudo);
+        return ["none", "normal", '""', "''"].includes(part.content) && part.backgroundImage === "none";
+      });
+    }
+    const buttons = Array.from(element.querySelectorAll(".back-top")).filter(visiblePart);
+    const icons = Array.from(element.querySelectorAll(".reds-icon")).filter(visiblePart);
+    if (buttons.length !== 1 || icons.length !== 1 || !buttons[0].contains(icons[0])) return false;
+    const [icon] = icons;
+    if (visibleNodes.some(node => !icon.contains(node) && !node.contains(icon))) return false;
+    return !visibleNodes.some(node => node.matches(content));
+  }
+
   const cardSet = new Set(cards);
-  if (Array.from(container.children).some(child => visiblePart(child) && !cardSet.has(child))) {
+  if (Array.from(container.children).some(child => visiblePart(child) && !cardSet.has(child) && !isFloatingToolbar(child))) {
     return fail("首屏结果中夹有其他类型的卡片，无法可靠确定顺序。");
   }
 
-  const seen = new Set();
-  const results = [];
+  // Use visual order, then keep a contiguous prefix of complete rows on this screen.
+  // A few pixels of the next row may be painted before its note links exist.
+  const geometry = cards.map(card => ({card, rect: card.getBoundingClientRect()}));
+  geometry.sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
+  for (let i = 0; i < geometry.length; i++) {
+    const a = geometry[i].rect;
+    if (a.top < -1 || a.left < -1 || a.right > viewport.width + 1) {
+      return fail("首行或列被截断，无法确认首屏顺序。请在顶部完整显示结果列表。");
+    }
+    for (let j = 0; j < i; j++) {
+      const b = geometry[j].rect;
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) {
+        return fail("首屏卡片相互遮挡，无法可靠判断它们的顺序。");
+      }
+    }
+  }
   for (const card of cards) {
     const badges = card.querySelectorAll('[class*="badge" i], [class*="sponsor" i], [class*="label" i], [class*="tag" i]');
     if (Array.from(badges).some(badge => reachable(badge) && /^(广告|推广|赞助|ad|sponsored)$/i.test(badge.innerText.trim()))) {
       return fail("首屏出现推广或赞助卡片，请在官网核实结果，当前列表未记录。");
     }
+  }
+  const complete = [];
+  for (let start = 0; start < geometry.length;) {
+    let end = start + 1;
+    while (end < geometry.length && geometry[end].rect.top - geometry[start].rect.top <= 1) end++;
+    const row = geometry.slice(start, end);
+    if (row.some(entry => entry.rect.bottom > viewport.height + 1)) break;
+    row.sort((a, b) => a.rect.left - b.rect.left);
+    complete.push(...row);
+    start = end;
+  }
+  if (!complete.length) return fail("首行笔记未完整显示，无法确认连续序位。");
+  const omittedBottom = complete.length < geometry.length;
+  const seen = new Set();
+  const items = [];
+  for (const {card} of complete) {
     const ids = new Set();
     for (const link of card.querySelectorAll("a[href]")) {
       if (link.origin !== url.origin) continue;
@@ -93,31 +158,7 @@
         element.scrollWidth <= element.clientWidth + 1 && element.scrollHeight <= element.clientHeight + 1;
     });
     const title = titleElement ? titleElement.innerText.trim() : "";
-    results.push({ id, title, rect: card.getBoundingClientRect() });
+    items.push({ id, title, rank: items.length + 1 });
   }
-  // Align near-equal row tops to account for subpixel rendering, then read left to right.
-  // Reject overlapping or partially offscreen columns instead of guessing their order.
-  for (let i = 0; i < results.length; i++) {
-    const a = results[i].rect;
-    if (a.top < -1 || a.left < -1 || a.right > viewport.width + 1) {
-      return fail("首行或列被截断，无法确认首屏顺序。请在顶部完整显示结果列表。");
-    }
-    for (let j = 0; j < i; j++) {
-      const b = results[j].rect;
-      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
-          Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1) {
-        return fail("首屏卡片相互遮挡，无法可靠判断它们的顺序。");
-      }
-    }
-  }
-  results.sort((a, b) => a.rect.top - b.rect.top || a.rect.left - b.rect.left);
-  const items = [];
-  for (let start = 0; start < results.length;) {
-    let end = start + 1;
-    while (end < results.length && results[end].rect.top - results[start].rect.top <= 1) end++;
-    const row = results.slice(start, end).sort((a, b) => a.rect.left - b.rect.left);
-    for (const { id, title } of row) items.push({ id, title, rank: items.length + 1 });
-    start = end;
-  }
-  return { ok: true, keyword, items, observedAt: new Date().toISOString(), sourceOrigin: url.origin };
+  return { ok: true, keyword, items, omittedBottom, observedAt: new Date().toISOString(), sourceOrigin: url.origin };
 })();

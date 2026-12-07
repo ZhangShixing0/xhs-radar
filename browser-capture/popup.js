@@ -80,6 +80,8 @@ function showSelection() {
   byId("preview").hidden = !draft;
   if (draft) {
     byId("preview-title").textContent = task.keyword + " · " + draft.items.length + " 条首屏可见记录";
+    const guidance = "请按行从上到下、行内从左到右核对。顺序不清时放弃这次记录。";
+    byId("review-guidance").textContent = (draft.omittedBottom ? "首屏底部被截断的行及其后的笔记已排除。" : "") + guidance;
     byId("preview-list").replaceChildren(...draft.items.map(item => {
       const li = document.createElement("li");
       li.value = item.rank;
@@ -157,7 +159,8 @@ async function readVisible(keyword, expectedOrigin, expectedTab) {
       result.items.some((item, i) => !item.id || typeof item.title !== "string" || item.rank !== i + 1)) {
     throw new Error("无法确认连续的可见结果顺序，未记录。");
   }
-  return { tabId: tab.id, sourceOrigin, keyword, observedAt: result.observedAt, items: result.items };
+  return { tabId: tab.id, sourceOrigin, keyword, observedAt: result.observedAt, items: result.items,
+    omittedBottom: Boolean(result.omittedBottom) };
 }
 
 function sameItems(a, b) {
