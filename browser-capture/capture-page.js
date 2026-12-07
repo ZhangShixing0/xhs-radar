@@ -3,7 +3,7 @@
   const fail = problem => ({ ok: false, problem });
   const url = new URL(location.href);
   const keywords = url.searchParams.getAll("keyword");
-  if (url.origin !== "https://www.xiaohongshu.com" ||
+  if (!["https://www.xiaohongshu.com", "https://www.rednote.com"].includes(url.origin) ||
       !/^\/search_result\/?$/.test(url.pathname) ||
       keywords.length !== 1 || !keywords[0].trim()) {
     return fail("请先在小红书官网手动搜索一个关键词，再在该词的搜索结果页读取。");
@@ -43,9 +43,10 @@
   if (Array.from(document.querySelectorAll(blockers)).some(visiblePart)) {
     return fail("页面有弹窗、登录或验证提示。请先在官网自行处理，确认结果可见后再读取。");
   }
-  const errors = '[role="alert"], [class*="error-page" i], [class*="access-denied" i], main h1, main h2';
+  const errors = '[role="alert"], [class*="error-page" i], [class*="access-denied" i], [class*="verification" i], main h1, main h2';
+  const accessWarning = /登录后|请先登录|安全验证|访问受限|操作频繁|网络异常|加载失败|\b(?:log[ -]?in|sign[ -]?in|verify (?:your identity|you are human)|verification|access (?:denied|restricted)|access error|too many requests|network error|failed to load)\b/i;
   for (const element of document.querySelectorAll(errors)) {
-    if (visiblePart(element) && /登录后|请先登录|安全验证|访问受限|操作频繁|网络异常|加载失败/.test(element.innerText)) {
+    if (!element.closest("section.note-item") && visiblePart(element) && accessWarning.test(element.innerText)) {
       return fail("官网显示登录、验证或访问异常提示，无法读取本页结果。");
     }
   }
@@ -118,5 +119,5 @@
     for (const { id, title } of row) items.push({ id, title, rank: items.length + 1 });
     start = end;
   }
-  return { ok: true, keyword, items, observedAt: new Date().toISOString() };
+  return { ok: true, keyword, items, observedAt: new Date().toISOString(), sourceOrigin: url.origin };
 })();

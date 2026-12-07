@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "小红书雷达 · 笔记搜索记录",
   "description": "从当前官方搜索页面记录经你确认的可见笔记，合并多个关键词并在本机导出 CSV。",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minimum_chrome_version": "102",
   "permissions": ["activeTab", "scripting", "storage"],
   "action": {

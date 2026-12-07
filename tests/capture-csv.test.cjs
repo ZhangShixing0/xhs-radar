@@ -18,8 +18,8 @@ test("the hits file round-trips through the existing browser and preserves every
   ]);
   assert.equal(data.uniqueCount, 2);
   assert.equal(data.hitCount, 5);
-  assert.ok(data.hits.startsWith("\uFEFFkeyword,rank,note_id,title,observed_at\r\n"));
-  assert.ok(data.notes.startsWith("\uFEFFnote_id,title,ranks_by_keyword\r\n"));
+  assert.ok(data.hits.startsWith("\uFEFFkeyword,rank,note_id,title,observed_at,source_origin,rank_scope\r\n"));
+  assert.ok(data.notes.startsWith("\uFEFFnote_id,title,ranks_by_keyword,source_origin,rank_scope\r\n"));
   const observations = parseObservations(data.hits);
   assert.equal(observations[0].feed_id, id);
   assert.equal(observations[0].title, title);
@@ -65,4 +65,15 @@ test("classic browser scripts expose the same API without a module loader", () =
   const window = {};
   vm.runInNewContext(readFileSync(require.resolve("../browser-capture/csv.js"), "utf8"), {window, URL});
   assert.equal(window.RadarCSV.exportCSVs([]).hits, exportCSVs([]).hits);
+});
+
+test("preserves the assigned site, defaults legacy captures to their only site, and rejects mixed batches", () => {
+  const legacy = capture("A", [hit(id, "one", 1)]);
+  const international = {...capture("B", [hit(id, "one", 2)]), sourceOrigin: "https://www.rednote.com"};
+  for (const output of ["hits", "notes"]) {
+    assert.match(exportCSVs([legacy])[output], /https:\/\/www\.xiaohongshu\.com,first_visible_screen/);
+    assert.match(exportCSVs([international])[output], /https:\/\/www\.rednote\.com,first_visible_screen/);
+  }
+  assert.throws(() => exportCSVs([legacy, international]), /one official/);
+  assert.throws(() => exportCSVs([{...international, sourceOrigin: "https://www.rednote.com.example.org"}]), /one official/);
 });

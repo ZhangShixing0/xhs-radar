@@ -28,12 +28,19 @@
 
   function exportCSVs(captures) {
     if (!Array.isArray(captures)) throw new TypeError("Expected an array of captures.");
-    const hits = [["keyword", "rank", "note_id", "title", "observed_at"]];
-    const notes = [["note_id", "title", "ranks_by_keyword"]];
+    const hits = [["keyword", "rank", "note_id", "title", "observed_at", "source_origin", "rank_scope"]];
+    const notes = [["note_id", "title", "ranks_by_keyword", "source_origin", "rank_scope"]];
     const posts = new Map();
     const keywords = new Set();
 
-    for (const {keyword, observedAt, items} of captures) {
+    let batchOrigin;
+    for (const capture of captures) {
+      const {keyword, observedAt, items} = capture;
+      // All 1.0.0 captures were restricted to the mainland site.
+      const origin = capture.sourceOrigin === undefined ? "https://www.xiaohongshu.com" : capture.sourceOrigin;
+      if (!["https://www.xiaohongshu.com", "https://www.rednote.com"].includes(origin) ||
+          (batchOrigin && origin !== batchOrigin)) throw new Error("Expected one official search site per batch.");
+      batchOrigin = origin;
       if (typeof keyword !== "string" || !keyword.trim() || keywords.has(keyword)) {
         throw new Error("Each capture needs a different, nonempty keyword.");
       }
@@ -50,7 +57,7 @@
         if (!Number.isSafeInteger(rank) || rank < 1) throw new Error("Invalid observed rank.");
         const noteId = /^[a-f0-9]{24}$/iu.test(id) ? id.toLowerCase() : id;
         const visibleTitle = titleText(title);
-        hits.push([keyword, rank, noteId, visibleTitle, observedAt]);
+        hits.push([keyword, rank, noteId, visibleTitle, observedAt, origin, "first_visible_screen"]);
         if (!posts.has(noteId)) posts.set(noteId, {title: visibleTitle, ranks: new Map()});
         const post = posts.get(noteId);
         if (!post.title) post.title = visibleTitle;
@@ -62,7 +69,7 @@
     for (const [id, post] of posts) {
       // Keep the hits file's raw ID for direct import. Protect decimal IDs in the spreadsheet summary.
       const displayId = /^\d+$/u.test(id) && (id.length > 15 || id.startsWith("0")) ? "'" + id : id;
-      notes.push([displayId, post.title, JSON.stringify(Object.fromEntries(post.ranks))]);
+      notes.push([displayId, post.title, JSON.stringify(Object.fromEntries(post.ranks)), batchOrigin, "first_visible_screen"]);
     }
     return {hits: csv(hits), notes: csv(notes), uniqueCount: posts.size, hitCount: hits.length - 1};
   }

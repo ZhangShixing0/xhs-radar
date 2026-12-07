@@ -7,6 +7,9 @@ const {chromium} = require("playwright");
 
 const extension = path.join(__dirname, "../browser-capture");
 const popupURL = "https://radar-fixture.test/popup.html";
+const cn = "https://www.xiaohongshu.com";
+const international = "https://www.rednote.com";
+const lookalike = "https://www.rednote.com.example.test";
 const terms = ["手冲咖啡", "手冲咖啡入门", "手冲咖啡器具"];
 const ids = [1, 2, 3, 4].map(n => n.toString().padStart(24, "a"));
 const noteSets = [[ids[0], ids[1]], [ids[2], ids[0]], [ids[3], ids[0]]];
@@ -43,7 +46,7 @@ function mockExtensionAPIs() {
   };
 }
 
-test("confirm three visible lists, restore the draft, reject changed results and export both CSV files", async t => {
+async function exercise(t, origin) {
   const browser = await chromium.launch({
     channel: process.env.RADAR_BROWSER_CHANNEL || undefined,
     headless: true,
@@ -57,7 +60,10 @@ test("confirm three visible lists, restore the draft, reject changed results and
     if (url.origin === new URL(popupURL).origin && files.has(url.pathname)) {
       return route.fulfill({path: path.join(extension, url.pathname.slice(1))});
     }
-    if (url.origin === "https://www.xiaohongshu.com" && /^\/search_result\/?$/.test(url.pathname)) {
+    if (url.pathname === "/" && [cn, international].includes(url.origin)) {
+      return route.fulfill({contentType:"text/html", body:"<main>Official website fixture</main>"});
+    }
+    if ([cn, international, lookalike].includes(url.origin) && /^\/search_result\/?$/.test(url.pathname)) {
       const notes = noteSets[terms.indexOf(url.searchParams.get("keyword"))] || [];
       return route.fulfill({contentType: "text/html; charset=utf-8", body: fixture(notes)});
     }
@@ -65,10 +71,13 @@ test("confirm three visible lists, restore the draft, reject changed results and
   });
   const search = await context.newPage();
   const tabId = 7;
-  const official = keyword => 'https://www.xiaohongshu.com/search_result/?' + new URLSearchParams({keyword});
+  const official = (keyword, host = origin) => host + '/search_result/?' + new URLSearchParams({keyword});
+  const other = origin === cn ? international : cn;
+  const opened = [];
   await context.exposeFunction("fixtureCurrentTab", () => ({id: tabId, url: search.url()}));
   await context.exposeFunction("fixtureOpenTab", async url => {
-    assert.equal(new URL(url).origin, "https://www.xiaohongshu.com");
+    opened.push(url);
+    assert.ok([cn, international].includes(new URL(url).origin));
     await search.goto(url);
   });
   await context.exposeFunction("fixtureInject", async (id, requested) => {
@@ -84,10 +93,21 @@ test("confirm three visible lists, restore the draft, reject changed results and
     return page;
   }
   let popup = await openPopup();
+  await popup.locator("#open-home").click();
+  await popup.waitForFunction(() => !document.querySelector("#open-home").disabled);
+  assert.equal(opened[0], cn + "/");
+  await search.goto(origin + "/");
   await popup.locator("#keywords").fill(terms.join("\n"));
   await popup.locator("#add-keywords").click();
   await popup.locator("#open-search").click();
   await popup.waitForFunction(() => !document.querySelector("#capture").disabled);
+  assert.equal(new URL(opened.at(-1)).origin, origin);
+
+  await search.goto(official(terms[0], lookalike));
+  await popup.locator("#capture").click();
+  await popup.getByRole("status").filter({hasText:"切回这个词"}).waitFor();
+  assert.equal(await popup.locator("#preview").isVisible(), false);
+  await search.goto(official(terms[0]));
 
   // The chosen word and tab URL must agree.
   await popup.locator("#keyword").selectOption(terms[1]);
@@ -106,6 +126,12 @@ test("confirm three visible lists, restore the draft, reject changed results and
       popup = await openPopup();
       assert.equal(await popup.locator("#keyword").inputValue(), term);
       assert.equal(await popup.locator("#preview-list li").count(), 2);
+      await search.goto(official(term, other));
+      await popup.locator("#confirm-order").check();
+      await popup.locator("#save").click();
+      await popup.getByRole("status").filter({hasText:"原来的官网"}).waitFor();
+      assert.equal(await popup.locator("#export-hits").isEnabled(), false);
+      await search.goto(official(term));
       await search.locator("main").evaluate(main => main.prepend(main.lastElementChild));
       await popup.locator("#confirm-order").check();
       await popup.locator("#save").click();
@@ -120,6 +146,26 @@ test("confirm three visible lists, restore the draft, reject changed results and
     await popup.locator("#confirm-order").check();
     await popup.locator("#save").click();
     await popup.locator("#summary").filter({hasText:"已保存 " + (i + 1)}).waitFor();
+    assert.equal(await popup.evaluate(index =>
+      JSON.parse(localStorage.getItem("xhsRadar.browserCapture.v1")).tasks[index].saved.sourceOrigin, i), origin);
+    if (i === 0) {
+      if (origin === cn) {
+        // Version 1.0.0 records predate the sourceOrigin field and always came from CN.
+        await popup.evaluate(() => {
+          const key = "xhsRadar.browserCapture.v1";
+          const state = JSON.parse(localStorage.getItem(key));
+          delete state.tasks[0].saved.sourceOrigin;
+          localStorage.setItem(key, JSON.stringify(state));
+        });
+        await popup.close();
+        popup = await openPopup();
+      }
+      await search.goto(official(terms[1], other));
+      await popup.locator("#keyword").selectOption(terms[1]);
+      await popup.locator("#capture").click();
+      await popup.getByRole("status").filter({hasText:"原来的官网"}).waitFor();
+      assert.equal(await popup.locator("#preview").isVisible(), false);
+    }
   }
   async function download(selector) {
     const waiting = popup.waitForEvent("download");
@@ -136,4 +182,8 @@ test("confirm three visible lists, restore the draft, reject changed results and
   const shared = notes.split("\r\n").find(line => line.startsWith(ids[0] + ","));
   assert.ok(shared);
   for (const [i, word] of terms.entries()) assert.ok(shared.includes('""' + word + '"":[' + (i ? 2 : 1) + ']'));
-});
+}
+
+for (const origin of [cn, international]) {
+  test("capture, restore and export on " + origin + " without mixing another site's positions", t => exercise(t, origin));
+}

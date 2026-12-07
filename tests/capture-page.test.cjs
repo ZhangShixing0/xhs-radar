@@ -42,6 +42,7 @@ test("user-click search capture in a browser", { skip: !chromium && "Playwright 
     const result = await check();
     assert.equal(result.ok, true);
     assert.equal(result.keyword, "手冲咖啡");
+    assert.equal(result.sourceOrigin, "https://www.xiaohongshu.com");
     assert.deepEqual(result.items, [
       { id: idA, title: "标题a", rank: 1 }, { id: idB, title: "标题b", rank: 2 },
       { id: idC, title: "标题c", rank: 3 },
@@ -70,10 +71,29 @@ test("user-click search capture in a browser", { skip: !chromium && "Playwright 
     for (const url of [
       "https://www.xiaohongshu.com/explore?keyword=cafe",
       "https://other.example/search_result?keyword=cafe",
+      "https://www.rednote.com.example/search_result?keyword=cafe",
+      "https://www.rednote.com:8443/search_result?keyword=cafe",
+      "https://www.rednote.com/website-login/error?keyword=cafe",
       "https://www.xiaohongshu.com/search_result?keyword=a&keyword=b",
     ]) {
       await load(card(idA, 0, 50), url);
       assert.equal((await check()).ok, false);
+    }
+  });
+  await t.test("checks the RedNote origin, links and visible English access notices", async () => {
+    const rednote = "https://www.rednote.com/search_result/?keyword=coffee";
+    await load(card(idA, 0, 50), rednote);
+    const captured = await check();
+    assert.equal(captured.ok, true);
+    assert.equal(captured.sourceOrigin, "https://www.rednote.com");
+    assert.equal(captured.items[0].id, idA);
+    for (const original of ["https://www.xiaohongshu.com", "https://www.rednote.com:8443"]) {
+      await load(card(idA, 0, 50).replace('href="/explore', 'href="' + original + '/explore'), rednote);
+      assert.equal((await check()).ok, false);
+    }
+    for (const notice of ["Please sign in", "Security verification required", "Access denied"]) {
+      await load(card(idA, 0, 50), rednote, `<div role="alert">${notice}</div>`);
+      assert.match((await check()).problem, /验证或访问异常/);
     }
   });
   await t.test("excludes hidden or offscreen titles and refuses a fully obscured cover", async () => {

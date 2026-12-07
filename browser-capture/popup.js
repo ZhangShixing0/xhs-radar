@@ -1,6 +1,8 @@
 "use strict";
 
 const STATE_KEY = "xhsRadar.browserCapture.v1";
+const CN = "https://www.xiaohongshu.com";
+const OFFICIAL = new Set([CN, "https://www.rednote.com"]);
 const byId = id => document.getElementById(id);
 let session;
 let busy = false;
@@ -16,6 +18,24 @@ function tell(message) {
 
 function selectedTask() {
   return session?.tasks.find(task => task.keyword === byId("keyword").value);
+}
+
+function batchOrigin(state) {
+  const origins = new Set();
+  for (const task of state.tasks) {
+    for (const record of [task.draft, task.saved]) {
+      if (record) origins.add(record.sourceOrigin ?? CN); // Version 1.0.0 accepted only this site.
+    }
+  }
+  const [origin] = origins;
+  if (origins.size > 1 || (origins.size && !OFFICIAL.has(origin))) {
+    throw new Error("现有记录的官网来源不一致，请检查这个批次。");
+  }
+  return origin;
+}
+
+function checkOrigin(actual, expected) {
+  if (expected && actual !== expected) throw new Error("请回到本批次原来的官网，再核对或保存。");
 }
 
 async function withState(update, expectedId) {
@@ -71,6 +91,7 @@ function showSelection() {
   byId("keywords").disabled = busy;
   byId("add-keywords").disabled = busy || !session;
   byId("keyword").disabled = busy || !task;
+  byId("open-home").disabled = busy || !session;
   byId("open-search").disabled = busy || !task;
   byId("capture").disabled = busy || !task || Boolean(draft || task.saved);
   byId("save").disabled = busy || !draft || !byId("confirm-order").checked;
@@ -102,34 +123,41 @@ function activeTab() {
   return chrome.tabs.query({ active: true, currentWindow: true }).then(tabs => tabs[0]);
 }
 
-function pageKeyword(tab) {
+function officialPage(tab) {
   try {
     const url = new URL(tab?.url);
-    if (url.origin !== "https://www.xiaohongshu.com" || !/^\/search_result\/?$/.test(url.pathname) ||
-        url.searchParams.getAll("keyword").length !== 1) return null;
-    return url.searchParams.get("keyword");
+    return OFFICIAL.has(url.origin) && !url.username && !url.password ? url : null;
   } catch {
     return null;
   }
 }
 
-async function readVisible(keyword, expectedTab) {
+function pageKeyword(tab) {
+  const url = officialPage(tab);
+  if (!url || !/^\/search_result\/?$/.test(url.pathname) || url.searchParams.getAll("keyword").length !== 1) return null;
+  return url.searchParams.get("keyword");
+}
+
+async function readVisible(keyword, expectedOrigin, expectedTab) {
   const tab = await activeTab();
   if (!tab || pageKeyword(tab) !== keyword || (expectedTab !== undefined && tab.id !== expectedTab)) {
     throw new Error("请切回这个词的官方搜索结果页，再在该标签页打开雷达。");
   }
+  const sourceOrigin = officialPage(tab).origin;
+  checkOrigin(sourceOrigin, expectedOrigin);
   const frames = await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["capture-page.js"] });
   const result = frames.find(frame => frame.frameId === 0)?.result;
   if (!result?.ok) throw new Error(result?.problem || "页面没有可确认的搜索顺序，未记录。");
   const current = await activeTab();
-  if (current?.id !== tab.id || pageKeyword(current) !== keyword || result.keyword !== keyword) {
+  if (current?.id !== tab.id || officialPage(current)?.origin !== sourceOrigin ||
+      pageKeyword(current) !== keyword || result.keyword !== keyword || result.sourceOrigin !== sourceOrigin) {
     throw new Error("读取期间页面或搜索词已变化，请重新读取。");
   }
   if (!Array.isArray(result.items) || !result.items.length || !Number.isFinite(Date.parse(result.observedAt)) ||
       result.items.some((item, i) => !item.id || typeof item.title !== "string" || item.rank !== i + 1)) {
     throw new Error("无法确认连续的可见结果顺序，未记录。");
   }
-  return { tabId: tab.id, keyword, observedAt: result.observedAt, items: result.items };
+  return { tabId: tab.id, sourceOrigin, keyword, observedAt: result.observedAt, items: result.items };
 }
 
 function sameItems(a, b) {
@@ -150,8 +178,13 @@ listen("add-keywords", async () => {
   tell("关键词已加入，已有记录保留。");
 });
 
+listen("open-home", () => chrome.tabs.create({ url: CN + "/" }));
+
 listen("open-search", async () => {
-  const url = new URL("https://www.xiaohongshu.com/search_result");
+  const currentOrigin = officialPage(await activeTab())?.origin;
+  const expected = batchOrigin(session);
+  if (currentOrigin) checkOrigin(currentOrigin, expected);
+  const url = new URL("/search_result", currentOrigin ?? expected ?? CN);
   url.searchParams.set("keyword", selectedTask().keyword);
   await chrome.tabs.create({ url: url.href });
 });
@@ -159,8 +192,9 @@ listen("open-search", async () => {
 listen("capture", async () => {
   const id = session.id;
   const keyword = selectedTask().keyword;
-  const sample = await readVisible(keyword);
+  const sample = await readVisible(keyword, batchOrigin(session));
   const next = await withState(state => {
+    checkOrigin(sample.sourceOrigin, batchOrigin(state));
     const task = state.tasks.find(t => t.keyword === keyword);
     if (!task || task.saved || task.draft) throw new Error("此词已有记录或待确认结果，请查看现有记录。");
     task.draft = { ...sample, token: crypto.randomUUID() };
@@ -173,12 +207,14 @@ listen("save", async () => {
   const id = session.id;
   const { keyword, draft } = selectedTask();
   if (!draft || !byId("confirm-order").checked) throw new Error("请先核对并勾选确认。");
-  const live = await readVisible(keyword, draft.tabId);
+  const sourceOrigin = draft.sourceOrigin ?? CN;
+  const live = await readVisible(keyword, sourceOrigin, draft.tabId);
   if (!sameItems(live.items, draft.items)) throw new Error("页面结果已有变化，请放弃这次记录并重新读取。");
   const next = await withState(state => {
+    checkOrigin(sourceOrigin, batchOrigin(state));
     const task = state.tasks.find(t => t.keyword === keyword);
     if (task?.draft?.token !== draft.token || task.saved) throw new Error("这次记录已在其他窗口处理。");
-    task.saved = { keyword, items: draft.items, observedAt: draft.observedAt };
+    task.saved = { keyword, sourceOrigin, items: draft.items, observedAt: draft.observedAt };
     delete task.draft;
   }, id);
   redraw(next, keyword);
@@ -200,7 +236,8 @@ listen("discard", async () => {
 
 async function download(kind) {
   const fresh = await withState(null, session.id);
-  const records = fresh.tasks.flatMap(task => task.saved ? [task.saved] : []);
+  const sourceOrigin = batchOrigin(fresh);
+  const records = fresh.tasks.flatMap(task => task.saved ? [{ ...task.saved, sourceOrigin }] : []);
   const csv = window.RadarCSV.exportCSVs(records);
   const data = new Blob([csv[kind]], { type: "text/csv;charset=utf-8" });
   const href = URL.createObjectURL(data);

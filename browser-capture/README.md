@@ -10,19 +10,19 @@
 
 ## 搜索与核对
 
-1. 每行输入一个关键词并保存，选中第一个词，打开官方搜索页。在官网按正常流程登录。若官网显示访问受限或验证错误，请停止该次采样。
+1. 每行输入一个关键词并保存。首次使用可先点「打开官网」，让平台选择小红书或 RedNote 站点，在官网按正常流程登录。在官网标签页打开扩展，选中第一个词并打开搜索页。若官网显示访问受限或验证错误，请停止该次采样。
 2. 在结果页顶部，选好本次要用的排序和时间筛选。各词使用相同条件。在工具栏打开雷达并采入当前首屏。
 3. 逐项对照预览与页面上可见的笔记。**序位按本次首屏从上到下、同一行从左到右计算**。确认顺序一致后再保存。如果弹窗遮挡结果，可以先关闭它来核对。遇到缺卡、重复或顺序难以判断时，放弃这次预览。
 4. 依次打开其余词并重复。导出逐词明细和去重清单。明细每次命中占一行，含关键词、首屏序位、笔记 ID、标题和时间。去重清单让同一笔记只占一行，同时列出它在各词下的序位。出现于一个词而未出现在另一个词的首屏，只说明本次首屏没有观察到。
 5. 需要交叉检查时，在[雷达网页版](https://zhangshixing0.github.io/xhs-radar/)选择 **Open your CSV**，打开逐词明细，展开同一笔记核对各词序位。用电子表格打开明细时，把笔记 ID 列作为文本导入以保留长数字和前导零。
 
-只有在你主动点击采入时，扩展才会读取当前标签页的可见笔记卡片。关键词和确认的结果保存在当前浏览器配置中。扩展不会取用其他配置里的登录信息。同一篇笔记在另一天、另一账号或不同排序下可能出现在其他位置。
+点击读取时，扩展会预览当前标签页的可见卡片；点击确认保存时，它会再次检查页面顺序是否仍然一致。关键词和结果保存在当前浏览器配置中。两份 CSV 都带有站点和排名口径（`source_origin`、`rank_scope`），同一批次只比较同一站点的笔记。不同站点、日期、账号或排序条件都可能影响结果。
 
 ## English
 
 Download and unzip the [browser extension](https://github.com/ZhangShixing0/xhs-radar/raw/refs/heads/main/downloads/xhs-radar-browser.zip). In Edge or Chrome, open the extensions page, enable developer mode and load the unpacked folder containing `manifest.json`. You can also load this source directory directly.
 
-Enter one keyword per line. Open each RedNote search from the extension and sign in on the official site if prompted. Apply the same filters for each term. At the top of the results, click the extension to preview the visible notes. Verify their positions against the page before saving. Stop if the site reports an access restriction. Export the hit list or the deduplicated list with per-keyword positions. Positions describe the first visible screen at the time of capture. The [web viewer](https://zhangshixing0.github.io/xhs-radar/) accepts the hit list.
+Enter one keyword per line. On first use, click **打开官网** to visit the official homepage and let the platform choose the site. From the assigned Xiaohongshu or RedNote tab, open each search via the extension. Sign in on the official site if prompted and use the same filters for each term. At the top of the results, preview the visible notes and verify their positions before saving. Stop if the site reports an access restriction. Export the hit list or the deduplicated list with per-keyword positions. Both files record the site and identify the positions as first-screen observations. The [web viewer](https://zhangshixing0.github.io/xhs-radar/) accepts the hit list.
 
 ## 从源码构建 / Build from source
 
